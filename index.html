@@ -1,0 +1,2914 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nimi Star Rush</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  overflow:hidden;
+  font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  color:#831843;
+  background:
+    radial-gradient(circle at 15% 8%,rgba(255,255,255,.95),transparent 20%),
+    radial-gradient(circle at 80% 10%,rgba(236,72,153,.35),transparent 26%),
+    radial-gradient(circle at 50% 95%,rgba(217,70,239,.35),transparent 32%),
+    linear-gradient(135deg,#ffe4f1,#ffd1e8,#f5d0fe);
+}
+button{font-family:inherit}
+.page{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.game-card{
+  width:min(1120px,100%);
+  padding:18px;
+  border-radius:34px;
+  background:rgba(255,255,255,.56);
+  border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 28px 80px rgba(236,72,153,.32),inset 0 0 30px rgba(255,255,255,.45);
+  backdrop-filter:blur(14px);
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:14px;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  padding:7px 13px;
+  border-radius:999px;
+  background:rgba(251,207,232,.95);
+  color:#be185d;
+  font-size:14px;
+  font-weight:900;
+  box-shadow:0 8px 18px rgba(236,72,153,.18);
+}
+h1{
+  margin:0;
+  font-size:clamp(38px,6vw,72px);
+  color:#831843;
+  letter-spacing:-2px;
+  line-height:1.02;
+}
+.subtitle{
+  margin:10px 0 0;
+  max-width:760px;
+  color:#be185d;
+  font-size:clamp(16px,2vw,22px);
+  font-weight:900;
+  line-height:1.5;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,92px);
+  gap:8px;
+}
+.stat{
+  padding:10px;
+  text-align:center;
+  border-radius:20px;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 20px rgba(236,72,153,.14);
+}
+.stat span{
+  display:block;
+  font-size:12px;
+  color:#fb7185;
+  font-weight:900;
+  text-transform:uppercase;
+}
+.stat strong{
+  display:block;
+  margin-top:2px;
+  color:#831843;
+  font-size:24px;
+  line-height:1;
+  white-space:nowrap;
+}
+.game-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:900/560;
+  max-height:72vh;
+  overflow:hidden;
+  border-radius:28px;
+  border:2px solid rgba(255,255,255,.88);
+  background:linear-gradient(to bottom,#f5d0fe,#fbcfe8 52%,#ffe4e6);
+  box-shadow:inset 0 0 40px rgba(255,255,255,.35);
+  cursor:none;
+}
+canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.lives,.target,.mode-label,.message,.power-label,.pause-btn,.lang-btn,.music-btn,.character-pill{
+  position:absolute;
+  z-index:4;
+  border-radius:999px;
+  background:rgba(255,255,255,.80);
+  border:1px solid rgba(255,255,255,.94);
+  color:#be185d;
+  font-weight:900;
+  box-shadow:0 10px 25px rgba(236,72,153,.18);
+  backdrop-filter:blur(8px);
+}
+.character-pill{
+  top:16px;
+  left:16px;
+  padding:9px 14px;
+  font-size:13px;
+  pointer-events:none;
+  display:none;
+}
+.lives{
+  top:58px;
+  left:16px;
+  padding:8px 12px;
+  font-size:18px;
+  letter-spacing:2px;
+  pointer-events:none;
+  display:none;
+}
+.lang-btn{
+  top:16px;
+  right:16px;
+  padding:9px 14px;
+  font-size:13px;
+  cursor:pointer;
+}
+.music-btn{
+  top:16px;
+  right:82px;
+  padding:9px 14px;
+  font-size:13px;
+  cursor:pointer;
+}
+.target{
+  top:58px;
+  right:16px;
+  padding:9px 14px;
+  font-size:13px;
+  pointer-events:none;
+}
+.mode-label{
+  top:100px;
+  right:16px;
+  padding:8px 14px;
+  font-size:13px;
+  pointer-events:none;
+}
+.pause-btn{
+  top:142px;
+  right:16px;
+  padding:9px 14px;
+  font-size:13px;
+  cursor:pointer;
+  display:none;
+}
+.message{
+  left:16px;
+  bottom:16px;
+  max-width:min(700px,calc(100% - 32px));
+  padding:12px 16px;
+  font-size:14px;
+  line-height:1.5;
+  pointer-events:none;
+}
+.power-label{
+  right:16px;
+  bottom:16px;
+  padding:10px 15px;
+  font-size:13px;
+  display:none;
+  pointer-events:none;
+}
+.power-label.show{
+  display:block;
+  animation:pulseLabel .55s infinite alternate;
+}
+@keyframes pulseLabel{
+  from{transform:scale(1)}
+  to{transform:scale(1.04);box-shadow:0 10px 35px rgba(217,70,239,.35)}
+}
+.screen-flash{
+  position:absolute;
+  inset:0;
+  z-index:7;
+  background:radial-gradient(circle,rgba(255,255,255,.95),rgba(244,114,182,.55),transparent 65%);
+  opacity:0;
+  pointer-events:none;
+}
+.screen-flash.show{animation:flash .62s ease forwards}
+@keyframes flash{
+  0%{opacity:0}
+  25%{opacity:.95}
+  100%{opacity:0}
+}
+.nimi-burst{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) scale(.4);
+  font-size:clamp(90px,20vw,220px);
+  font-weight:1000;
+  letter-spacing:8px;
+  color:rgba(236,72,153,.82);
+  text-shadow:0 0 12px white,0 0 28px rgba(255,255,255,.95),0 0 52px rgba(217,70,239,.7);
+  opacity:0;
+  pointer-events:none;
+  user-select:none;
+}
+.nimi-burst.show{animation:nimiBig .95s ease forwards}
+@keyframes nimiBig{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-8deg);filter:blur(10px)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(2deg);filter:blur(0)}
+  55%{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.35) rotate(4deg)}
+}
+.reward-banner{
+  position:absolute;
+  z-index:8;
+  left:50%;
+  top:22%;
+  transform:translate(-50%,-50%) scale(.7);
+  min-width:320px;
+  max-width:90%;
+  padding:20px 28px;
+  text-align:center;
+  border-radius:28px;
+  background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.95),transparent 28%),linear-gradient(135deg,rgba(255,255,255,.94),rgba(252,231,243,.92));
+  border:2px solid rgba(255,255,255,.95);
+  color:#be185d;
+  box-shadow:0 22px 70px rgba(217,70,239,.36),inset 0 0 35px rgba(255,255,255,.85);
+  opacity:0;
+  pointer-events:none;
+}
+.reward-banner.show{animation:rewardPop 1.25s ease forwards}
+@keyframes rewardPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-6deg);filter:blur(8px)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg);filter:blur(0)}
+  38%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  78%{opacity:1;transform:translate(-50%,-58%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-78%) scale(.92)}
+}
+.reward-banner .big{
+  font-size:clamp(26px,5vw,46px);
+  font-weight:1000;
+  color:#db2777;
+  text-shadow:0 2px 0 #fff,0 0 20px rgba(236,72,153,.5);
+  line-height:1.1;
+}
+.reward-banner .small{
+  margin-top:8px;
+  color:#be185d;
+  font-size:15px;
+  font-weight:900;
+}
+.easter-egg{
+  position:absolute;
+  inset:0;
+  z-index:12;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.2),rgba(236,72,153,.14),rgba(80,7,36,.18));
+  backdrop-filter:blur(2px);
+}
+.easter-egg.show{
+  display:flex;
+  animation:easterFade 2.2s ease forwards;
+}
+.easter-card{
+  text-align:center;
+  padding:28px 42px;
+  border-radius:34px;
+  background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.95),transparent 32%),linear-gradient(135deg,rgba(255,255,255,.96),rgba(252,231,243,.93));
+  border:3px solid rgba(255,255,255,.98);
+  box-shadow:0 30px 90px rgba(217,70,239,.45),inset 0 0 35px rgba(255,255,255,.85);
+  transform:scale(.7);
+  animation:easterPop 2.2s ease forwards;
+}
+.easter-big{
+  font-size:clamp(42px,10vw,110px);
+  font-weight:1000;
+  color:#db2777;
+  line-height:1;
+  text-shadow:0 2px 0 #fff,0 0 22px rgba(255,255,255,.9),0 0 60px rgba(217,70,239,.85);
+}
+.easter-small{
+  margin-top:14px;
+  font-size:clamp(16px,3vw,28px);
+  color:#be185d;
+  font-weight:1000;
+  line-height:1.35;
+}
+@keyframes easterFade{
+  0%{opacity:0}
+  12%{opacity:1}
+  78%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes easterPop{
+  0%{transform:scale(.35) rotate(-8deg);filter:blur(10px)}
+  18%{transform:scale(1.1) rotate(2deg);filter:blur(0)}
+  42%{transform:scale(1) rotate(0)}
+  100%{transform:scale(1.12) rotate(3deg)}
+}
+.overlay{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  padding:0;
+  background:rgba(80,7,36,.12);
+  backdrop-filter:blur(4px);
+}
+.modal{
+  width:100%;
+  height:100%;
+  max-height:none;
+  overflow:hidden;
+  padding:0;
+  text-align:center;
+  border-radius:26px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  animation:modalIn .32s ease both;
+}
+.modal.scroll{
+  overflow-y:auto;
+  padding:18px 20px;
+  background:rgba(255,255,255,.94);
+  border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 24px 60px rgba(80,7,36,.22);
+}
+@keyframes modalIn{
+  from{opacity:0;transform:scale(.9) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.poster{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  border-radius:26px;
+  padding:clamp(26px,5vw,54px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 18% 20%,rgba(255,255,255,.98),transparent 24%),
+    radial-gradient(circle at 75% 22%,rgba(244,114,182,.38),transparent 24%),
+    radial-gradient(circle at 50% 82%,rgba(217,70,239,.34),transparent 32%),
+    linear-gradient(135deg,#fff1f7,#fbcfe8,#f5d0fe);
+  border:0;
+  box-shadow:inset 0 0 70px rgba(255,255,255,.85);
+}
+.poster::before{
+  content:"NIMI";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-8deg);
+  font-size:clamp(120px,26vw,260px);
+  font-weight:1000;
+  color:rgba(236,72,153,.12);
+  letter-spacing:18px;
+  pointer-events:none;
+}
+.poster-stars{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.95) 0 2px,transparent 3px),
+    radial-gradient(circle,rgba(236,72,153,.5) 0 2px,transparent 3px);
+  background-size:70px 70px,110px 110px;
+  background-position:0 0,35px 30px;
+  opacity:.75;
+  animation:posterDrift 8s linear infinite;
+}
+@keyframes posterDrift{
+  from{transform:translateY(0)}
+  to{transform:translateY(70px)}
+}
+.poster-inner{
+  position:relative;
+  z-index:1;
+  width:min(980px,100%);
+  margin:0 auto;
+}
+.poster-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 16px;
+  border-radius:999px;
+  background:rgba(255,255,255,.88);
+  color:#be185d;
+  font-weight:1000;
+  box-shadow:0 12px 28px rgba(236,72,153,.18);
+}
+.poster-title{
+  margin:22px 0 0;
+  font-size:clamp(48px,9vw,108px);
+  line-height:.96;
+  letter-spacing:-4px;
+  color:#831843;
+  font-weight:1000;
+  text-shadow:0 3px 0 rgba(255,255,255,.85);
+}
+.poster-love{
+  margin:22px auto 0;
+  max-width:760px;
+  color:#be185d;
+  font-size:clamp(18px,2.8vw,32px);
+  font-weight:1000;
+  line-height:1.45;
+}
+.poster-orbit{
+  position:relative;
+  width:260px;
+  height:150px;
+  margin:30px auto 0;
+}
+.poster-heart{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:92px;
+  height:92px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:46px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 20px 50px rgba(236,72,153,.25),inset 0 0 22px rgba(255,255,255,.75);
+}
+.poster-dot{
+  position:absolute;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:rgba(255,255,255,.85);
+  box-shadow:0 10px 20px rgba(236,72,153,.18);
+  animation:floatDot 2.6s ease-in-out infinite;
+}
+.poster-dot:nth-child(1){left:20px;top:42px}
+.poster-dot:nth-child(2){right:24px;top:30px;animation-delay:.4s}
+.poster-dot:nth-child(3){left:84px;bottom:0;animation-delay:.8s}
+@keyframes floatDot{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+.poster-actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:28px;
+}
+.primary-btn,.soft-btn,.danger-btn{
+  border:0;
+  padding:13px 26px;
+  border-radius:999px;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:1000;
+  transition:.16s ease;
+}
+.primary-btn{
+  background:linear-gradient(90deg,#fb7185,#ec4899,#d946ef);
+  color:#fff;
+  box-shadow:0 14px 28px rgba(236,72,153,.32);
+}
+.soft-btn{
+  background:rgba(255,255,255,.86);
+  color:#be185d;
+  border:2px solid #fbcfe8;
+}
+.danger-btn{
+  background:rgba(255,255,255,.9);
+  color:#e11d48;
+  border:2px solid #fecdd3;
+}
+.primary-btn:hover,.soft-btn:hover,.danger-btn:hover{transform:translateY(-2px)}
+.modal-icon{
+  width:58px;
+  height:58px;
+  margin:0 auto 8px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:linear-gradient(135deg,#fbcfe8,#f5d0fe);
+  color:#e11d48;
+  font-size:30px;
+  box-shadow:0 12px 26px rgba(236,72,153,.22);
+}
+.modal h2{
+  margin:0;
+  color:#831843;
+  font-size:30px;
+  line-height:1.2;
+}
+.modal p{
+  margin:8px 0 0;
+  color:#be185d;
+  line-height:1.5;
+  font-weight:800;
+}
+.big-mode-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:16px;
+}
+.big-mode-card{
+  padding:18px 14px;
+  border-radius:24px;
+  border:2px solid #fbcfe8;
+  background:rgba(255,255,255,.86);
+  color:#be185d;
+  cursor:pointer;
+  text-align:left;
+  transition:.18s ease;
+  min-height:164px;
+}
+.big-mode-card:hover{
+  transform:translateY(-2px);
+  background:#fdf2f8;
+  box-shadow:0 12px 24px rgba(236,72,153,.16);
+}
+.big-mode-icon{font-size:36px;line-height:1}
+.big-mode-name{
+  margin-top:10px;
+  font-size:24px;
+  font-weight:1000;
+  color:#831843;
+}
+.big-mode-sub{
+  margin-top:6px;
+  font-size:13px;
+  line-height:1.45;
+  color:#fb7185;
+  font-weight:900;
+}
+.section-title{
+  margin:14px 0 8px;
+  color:#831843;
+  text-align:left;
+  font-size:15px;
+  font-weight:1000;
+}
+.submode-grid,.pick-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:8px;
+}
+.submode-btn,.pick-btn{
+  width:100%;
+  padding:11px 12px;
+  border-radius:17px;
+  border:2px solid #fbcfe8;
+  background:rgba(255,255,255,.84);
+  cursor:pointer;
+  text-align:left;
+  transition:.18s ease;
+  color:#be185d;
+  min-height:86px;
+}
+.pick-btn{
+  min-height:76px;
+  text-align:center;
+}
+.submode-btn:hover,.pick-btn:hover{
+  transform:translateY(-1px);
+  background:#fff7fb;
+}
+.submode-btn.active,.pick-btn.active{
+  border-color:#ec4899;
+  background:linear-gradient(135deg,#fff,#fdf2f8);
+  box-shadow:0 10px 22px rgba(236,72,153,.16);
+}
+.submode-name{
+  font-size:15px;
+  color:#831843;
+  font-weight:1000;
+}
+.submode-desc{
+  margin-top:4px;
+  font-size:11px;
+  color:#fb7185;
+  line-height:1.35;
+  font-weight:900;
+}
+.pick-icon{font-size:28px;line-height:1}
+.pick-name{
+  margin-top:6px;
+  font-size:12px;
+  color:#831843;
+  font-weight:1000;
+}
+.pick-sub{
+  margin-top:2px;
+  font-size:10px;
+  color:#fb7185;
+  font-weight:900;
+}
+.selector-layout{
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:12px;
+  align-items:start;
+}
+.selector-panel{
+  padding:12px;
+  border-radius:22px;
+  background:rgba(253,242,248,.72);
+  border:2px solid rgba(251,207,232,.85);
+}
+.result{
+  display:none;
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:#fdf2f8;
+  color:#e11d48;
+  font-weight:1000;
+}
+.pause-cover{
+  position:absolute;
+  inset:0;
+  z-index:11;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(80,7,36,.22);
+  backdrop-filter:blur(5px);
+}
+.pause-cover.show{display:flex}
+.pause-card{
+  width:min(420px,92%);
+  padding:28px;
+  border-radius:32px;
+  background:rgba(255,255,255,.94);
+  border:2px solid rgba(255,255,255,.96);
+  box-shadow:0 28px 70px rgba(80,7,36,.25);
+  text-align:center;
+  color:#be185d;
+}
+.pause-title{
+  font-size:34px;
+  font-weight:1000;
+  color:#831843;
+}
+.pause-sub{
+  margin-top:8px;
+  color:#ec4899;
+  font-weight:900;
+  line-height:1.5;
+}
+.pause-actions{
+  display:grid;
+  gap:10px;
+  margin-top:18px;
+}
+@media(max-width:900px){
+  html,body{overflow:auto}
+  .page{min-height:auto;padding:10px}
+  .top{flex-direction:column;align-items:stretch}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .game-wrap{cursor:default;max-height:none}
+  .big-mode-grid,.submode-grid,.pick-grid,.selector-layout{grid-template-columns:1fr}
+  .message{border-radius:18px;font-size:12px}
+  .power-label{display:none!important}
+  .poster-title{font-size:clamp(44px,13vw,88px)}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+  <div class="game-card">
+    <div class="top">
+      <div>
+        <div class="tag" id="tagText">✨ NIMI 专属星河</div>
+        <h1>Nimi Star Rush</h1>
+        <p class="subtitle" id="subtitleText">今晚，星星只为 Nimi 坠落。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span id="scoreLabel">得分</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+          <span id="bestLabel">最高</span>
+          <strong id="bestScore">0</strong>
+        </div>
+        <div class="stat">
+          <span id="timeLabel">时间</span>
+          <strong id="time">60</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-wrap" id="gameWrap">
+      <canvas id="game" width="900" height="560"></canvas>
+
+      <div class="character-pill" id="characterPill">💗 Nimi</div>
+      <div class="lives" id="lives">💗💗💗💗💗</div>
+      <button class="music-btn" id="musicBtn">音乐 OFF</button>
+      <button class="lang-btn" id="langBtn">EN</button>
+      <div class="target" id="targetText">选择模式</div>
+      <div class="mode-label" id="modeLabel">模式：倒计时</div>
+      <button class="pause-btn" id="pauseBtn">暂停</button>
+      <div class="message" id="message">先进入星河封面，再选择玩法。</div>
+      <div class="power-label" id="powerLabel">技能</div>
+
+      <div class="screen-flash" id="screenFlash"></div>
+      <div class="nimi-burst" id="nimiBurst">NIMI</div>
+
+      <div class="easter-egg" id="easterEgg">
+        <div class="easter-card">
+          <div class="easter-big" id="easterBig">520</div>
+          <div class="easter-small" id="easterSmall">SSK</div>
+        </div>
+      </div>
+
+      <div class="reward-banner" id="rewardBanner">
+        <div class="big" id="rewardTitle">POWER UP</div>
+        <div class="small" id="rewardText">技能启动</div>
+      </div>
+
+      <div class="pause-cover" id="pauseCover">
+        <div class="pause-card">
+          <div class="pause-title" id="pauseTitle">已暂停</div>
+          <div class="pause-sub" id="pauseSub">星星停在半空，等你回来。</div>
+          <div class="pause-actions">
+            <button class="primary-btn" id="resumeBtn">继续游戏</button>
+            <button class="soft-btn" id="backToMenuBtn">返回模式选择</button>
+            <button class="danger-btn" id="endGameBtn">结束游戏</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="modal" id="modal"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const gameWrap=document.getElementById("gameWrap");
+const scoreEl=document.getElementById("score");
+const bestScoreEl=document.getElementById("bestScore");
+const timeEl=document.getElementById("time");
+const livesEl=document.getElementById("lives");
+const messageEl=document.getElementById("message");
+const targetText=document.getElementById("targetText");
+const modeLabel=document.getElementById("modeLabel");
+const powerLabel=document.getElementById("powerLabel");
+const characterPill=document.getElementById("characterPill");
+
+const tagText=document.getElementById("tagText");
+const subtitleText=document.getElementById("subtitleText");
+const scoreLabel=document.getElementById("scoreLabel");
+const bestLabel=document.getElementById("bestLabel");
+const timeLabel=document.getElementById("timeLabel");
+const langBtn=document.getElementById("langBtn");
+const musicBtn=document.getElementById("musicBtn");
+const pauseBtn=document.getElementById("pauseBtn");
+const pauseCover=document.getElementById("pauseCover");
+const pauseTitle=document.getElementById("pauseTitle");
+const pauseSub=document.getElementById("pauseSub");
+const resumeBtn=document.getElementById("resumeBtn");
+const backToMenuBtn=document.getElementById("backToMenuBtn");
+const endGameBtn=document.getElementById("endGameBtn");
+
+const overlay=document.getElementById("overlay");
+const modal=document.getElementById("modal");
+
+const rewardBanner=document.getElementById("rewardBanner");
+const rewardTitle=document.getElementById("rewardTitle");
+const rewardText=document.getElementById("rewardText");
+const screenFlash=document.getElementById("screenFlash");
+const nimiBurst=document.getElementById("nimiBurst");
+
+const easterEgg=document.getElementById("easterEgg");
+const easterBig=document.getElementById("easterBig");
+const easterSmall=document.getElementById("easterSmall");
+
+const W=canvas.width;
+const H=canvas.height;
+const BASKET_W=112;
+const BASKET_H=44;
+const DEFAULT_Y=H-76;
+const MAX_LIVES=5;
+
+let lang="zh";
+let screen="cover";
+let phase="intro";
+
+let category="";
+let selectedMode="";
+let selectedCharacter="nimi";
+let selectedTrail="hearts";
+
+let score=0;
+let bestScore=0;
+let missed=0;
+let timeLeft=60;
+let playerX=W/2;
+let playerY=DEFAULT_Y;
+
+let stars=[];
+let particles=[];
+let floatingTexts=[];
+let clouds=[];
+let twinkles=[];
+let petals=[];
+let shockwaves=[];
+let trail=[];
+
+let keys={left:false,right:false,up:false,down:false};
+
+let lastTime=0;
+let spawnClock=0;
+let timerClock=0;
+let elapsed=0;
+
+let slowTime=0;
+let doubleTime=0;
+let magnetTime=0;
+let superMagnetTime=0;
+let shieldTime=0;
+let shakeTime=0;
+
+let clearQueued=false;
+let egg520Shown=false;
+let lastCatchText="";
+let lastMissText="";
+let lastShieldText="";
+let lastRewardTitle="";
+
+let audioCtx=null;
+let musicOn=false;
+let musicTimer=null;
+let musicStep=0;
+
+const I18N={
+  zh:{
+    tag:"✨ NIMI 专属星河",
+    subtitle:"今晚，星星只为 Nimi 坠落。",
+    score:"得分",
+    best:"最高",
+    time:"时间",
+    langButton:"EN",
+    musicOn:"音乐 ON",
+    musicOff:"音乐 OFF",
+    coverBadge:"💗 NIMI STAR RUSH",
+    coverTitle:"Nimi 的粉色星河",
+    coverLove:"接住星星，解锁心动。今晚的夜空，只偏心 Nimi。",
+    coverStart:"开始游戏",
+    coverLang:"切换语言",
+    mainTitle:"选择一个大模式",
+    mainText:"先选星河方向，进去之后再选择具体玩法、角色和拖尾。",
+    endlessTitle:"无尽模式",
+    endlessSub:"有生命值，可以回血，适合慢慢刷纪录。",
+    frenzyTitle:"狂热模式",
+    frenzySub:"越来越快，越来越密，后期像星雨砸下来。",
+    timerTitle:"倒计时模式",
+    timerSub:"限时冲分，节奏更爽，适合反复挑战。",
+    subTitle:"选择玩法",
+    characterTitle:"选择角色",
+    trailTitle:"选择拖尾",
+    back:"返回",
+    start:"开始",
+    again:"再来一局",
+    pause:"暂停",
+    resume:"继续",
+    paused:"已暂停",
+    pauseSub:"星星停在半空，等你回来。",
+    resumeGame:"继续游戏",
+    backToMenu:"返回模式选择",
+    endGame:"结束游戏",
+    selectMode:"选择模式",
+    startMsg:"开始！Nimi 的星河亮起来了。",
+    gameOver:"游戏结束",
+    gameOverText:"再来一局吧，星星还没亲够 Nimi。",
+    clear:"完成",
+    clearText:"星河被点亮了，Nimi 赢下这一局。",
+    resultScore:"得分",
+    resultBest:"最高分",
+    egg520Big:"520",
+    egg520Small:"SSK · 星星攒到 520，Nimi 的隐藏星光出现啦",
+    egg521Big:"DOUBLE LOVE",
+    egg521Small:"最终 521 分 · 比 520 多一点点，是多爱 Nimi 一点点"
+  },
+  en:{
+    tag:"✨ NIMI'S GALAXY",
+    subtitle:"Tonight, the stars fall only for Nimi.",
+    score:"Score",
+    best:"Best",
+    time:"Time",
+    langButton:"中文",
+    musicOn:"Music ON",
+    musicOff:"Music OFF",
+    coverBadge:"💗 NIMI STAR RUSH",
+    coverTitle:"Nimi's Pink Galaxy",
+    coverLove:"Catch the stars. Unlock the heartbeat. Tonight, the sky chooses Nimi.",
+    coverStart:"Start Game",
+    coverLang:"Switch Language",
+    mainTitle:"Choose a Main Mode",
+    mainText:"Pick a galaxy first. Then choose the rule, character, and trail.",
+    endlessTitle:"Endless",
+    endlessSub:"Lives, healing hearts, long record runs.",
+    frenzyTitle:"Frenzy",
+    frenzySub:"Faster, denser, and finally turns into star rain.",
+    timerTitle:"Countdown",
+    timerSub:"Timed score attack. Short, fast, replayable.",
+    subTitle:"Choose Rule",
+    characterTitle:"Choose Character",
+    trailTitle:"Choose Trail",
+    back:"Back",
+    start:"Start",
+    again:"Again",
+    pause:"Pause",
+    resume:"Resume",
+    paused:"Paused",
+    pauseSub:"The stars are waiting for you.",
+    resumeGame:"Resume",
+    backToMenu:"Back to Menu",
+    endGame:"End Game",
+    selectMode:"Select Mode",
+    startMsg:"Start! Nimi's galaxy is glowing.",
+    gameOver:"Game Over",
+    gameOverText:"One more run. The stars still want Nimi.",
+    clear:"Clear",
+    clearText:"The galaxy is lit. Nimi wins this run.",
+    resultScore:"Score",
+    resultBest:"Best",
+    egg520Big:"520",
+    egg520Small:"SSK · 520 stars collected. Nimi's hidden starlight appears.",
+    egg521Big:"DOUBLE LOVE",
+    egg521Small:"Final score 521 · One more than 520, one more bit of love for Nimi."
+  }
+};
+
+const MODES={
+  endless:[
+    {
+      id:"sweetEndless",
+      icon:"💗",
+      zh:"甜心无尽",
+      en:"Sweet Endless",
+      zhDesc:"经典无尽，5 颗生命，越玩越快。",
+      enDesc:"Classic endless with 5 lives.",
+      time:null,
+      lives:true,
+      spawnBase:.78,
+      spawnMin:.34,
+      speed:1,
+      density:1,
+      healRate:.065,
+      giftRate:.09,
+      sweetRate:.24,
+      allSide:false,
+      scoreBonus:1
+    },
+    {
+      id:"heartRescue",
+      icon:"💞",
+      zh:"心动续命",
+      en:"Heart Rescue",
+      zhDesc:"回血更多，适合刷超长纪录。",
+      enDesc:"More healing hearts for long runs.",
+      time:null,
+      lives:true,
+      spawnBase:.72,
+      spawnMin:.3,
+      speed:1.05,
+      density:1.12,
+      healRate:.11,
+      giftRate:.075,
+      sweetRate:.25,
+      allSide:false,
+      scoreBonus:1
+    },
+    {
+      id:"kissRain",
+      icon:"💋",
+      zh:"亲亲星雨",
+      en:"Kiss Rain",
+      zhDesc:"甜心星更多，分数涨得更快。",
+      enDesc:"More sweet stars, faster scoring.",
+      time:null,
+      lives:true,
+      spawnBase:.68,
+      spawnMin:.28,
+      speed:1.1,
+      density:1.18,
+      healRate:.07,
+      giftRate:.08,
+      sweetRate:.38,
+      allSide:false,
+      scoreBonus:1.08
+    }
+  ],
+  frenzy:[
+    {
+      id:"starStorm",
+      icon:"🌙",
+      zh:"星雨狂热",
+      en:"Star Storm",
+      zhDesc:"90 秒，后半段变成真正星雨。",
+      enDesc:"90s. The second half becomes star rain.",
+      time:90,
+      lives:false,
+      spawnBase:.52,
+      spawnMin:.045,
+      speed:1.22,
+      density:1.95,
+      healRate:0,
+      giftRate:.08,
+      sweetRate:.26,
+      allSide:false,
+      scoreBonus:1
+    },
+    {
+      id:"pinkOverdrive",
+      icon:"💥",
+      zh:"粉色超载",
+      en:"Pink Overdrive",
+      zhDesc:"60 秒高压短局，密度更猛。",
+      enDesc:"60s high-pressure run.",
+      time:60,
+      lives:false,
+      spawnBase:.42,
+      spawnMin:.035,
+      speed:1.36,
+      density:2.35,
+      healRate:0,
+      giftRate:.09,
+      sweetRate:.3,
+      allSide:false,
+      scoreBonus:1.08
+    },
+    {
+      id:"galaxyCollapse",
+      icon:"🌀",
+      zh:"星河坍缩",
+      en:"Galaxy Collapse",
+      zhDesc:"星星从四周涌来，操作压迫感最强。",
+      enDesc:"Stars rush from all sides.",
+      time:75,
+      lives:false,
+      spawnBase:.44,
+      spawnMin:.05,
+      speed:1.24,
+      density:2.05,
+      healRate:0,
+      giftRate:.08,
+      sweetRate:.27,
+      allSide:true,
+      scoreBonus:1.1
+    }
+  ],
+  timer:[
+    {
+      id:"starlightRush",
+      icon:"⏱️",
+      zh:"星光冲刺",
+      en:"Starlight Rush",
+      zhDesc:"60 秒标准冲分，最适合第一局。",
+      enDesc:"60s standard score attack.",
+      time:60,
+      lives:false,
+      spawnBase:.72,
+      spawnMin:.32,
+      speed:1,
+      density:1,
+      healRate:0,
+      giftRate:.09,
+      sweetRate:.25,
+      allSide:false,
+      scoreBonus:1
+    },
+    {
+      id:"thirtyBlitz",
+      icon:"⚡",
+      zh:"30 秒闪击",
+      en:"30s Blitz",
+      zhDesc:"极短爽局，道具更多，节奏更快。",
+      enDesc:"Very short, more items, faster rhythm.",
+      time:30,
+      lives:false,
+      spawnBase:.44,
+      spawnMin:.18,
+      speed:1.18,
+      density:1.45,
+      healRate:0,
+      giftRate:.14,
+      sweetRate:.31,
+      allSide:false,
+      scoreBonus:1.1
+    },
+    {
+      id:"loveTarget",
+      icon:"🎯",
+      zh:"521 挑战",
+      en:"521 Challenge",
+      zhDesc:"90 秒冲高分，适配 520/521 彩蛋。",
+      enDesc:"90s run built for 520/521 eggs.",
+      time:90,
+      lives:false,
+      spawnBase:.6,
+      spawnMin:.23,
+      speed:1.08,
+      density:1.3,
+      healRate:0,
+      giftRate:.11,
+      sweetRate:.3,
+      allSide:false,
+      scoreBonus:1
+    }
+  ]
+};
+
+const CHARACTERS=[
+  {id:"nimi",icon:"💗",zh:"Nimi",en:"Nimi",main:"#ec4899",accent:"#ffffff"},
+  {id:"bunny",icon:"🐰",zh:"兔兔",en:"Bunny",main:"#ffffff",accent:"#fb7185"},
+  {id:"kitty",icon:"🐱",zh:"猫猫",en:"Kitty",main:"#fff7ed",accent:"#ec4899"},
+  {id:"angel",icon:"👼",zh:"小天使",en:"Angel",main:"#fef3c7",accent:"#d946ef"},
+  {id:"demon",icon:"😈",zh:"小恶魔",en:"Little Devil",main:"#d946ef",accent:"#ffffff"},
+  {id:"strawberry",icon:"🍓",zh:"草莓糖",en:"Strawberry",main:"#fb7185",accent:"#ffffff"}
+];
+
+const TRAILS=[
+  {id:"hearts",icon:"💗",zh:"心心拖尾",en:"Hearts",color:"#fb7185"},
+  {id:"sparkles",icon:"✨",zh:"星星拖尾",en:"Sparkles",color:"#fde68a"},
+  {id:"moons",icon:"🌙",zh:"月光拖尾",en:"Moonlight",color:"#fef3c7"},
+  {id:"petals",icon:"🌸",zh:"花瓣拖尾",en:"Petals",color:"#f9a8d4"},
+  {id:"kiss",icon:"💋",zh:"亲亲拖尾",en:"Kisses",color:"#e11d48"},
+  {id:"magic",icon:"🪄",zh:"魔法拖尾",en:"Magic",color:"#d946ef"}
+];
+
+const REWARDS=[
+  {
+    type:"double",
+    title:{zh:"DOUBLE SCORE",en:"DOUBLE SCORE"},
+    text:{zh:"8 秒双倍得分",en:"8s score x2"},
+    message:{zh:"双倍得分！Nimi 接到的每颗星都变成双份喜欢。",en:"Double score! Every star counts twice for Nimi."}
+  },
+  {
+    type:"magnet",
+    title:{zh:"MAGNET",en:"MAGNET"},
+    text:{zh:"8 秒吸引附近星星",en:"8s nearby pull"},
+    message:{zh:"磁力启动！星星忍不住往 Nimi 怀里钻。",en:"Magnet on! Stars rush toward Nimi."}
+  },
+  {
+    type:"slow",
+    title:{zh:"SLOW MOTION",en:"SLOW MOTION"},
+    text:{zh:"7 秒星星减速",en:"7s slow stars"},
+    message:{zh:"慢动作星河！连星星都想慢一点靠近 Nimi。",en:"Slow motion! Even stars slow down for Nimi."}
+  },
+  {
+    type:"shield",
+    title:{zh:"SHIELD",en:"SHIELD"},
+    text:{zh:"无尽模式抵消一次漏接",en:"Block one Endless miss"},
+    message:{zh:"护盾启动！谁舍得让 Nimi 掉血呀。",en:"Shield on! No one wants Nimi to lose a life."}
+  },
+  {
+    type:"clear",
+    title:{zh:"SCREEN CLEAR",en:"SCREEN CLEAR"},
+    text:{zh:"清屏并加分",en:"Clear and score"},
+    message:{zh:"清屏爆发！星星全都变成给 Nimi 的情书。",en:"Screen clear! The stars become letters for Nimi."}
+  }
+];
+
+const SUPER_MAGNET={
+  type:"superMagnet",
+  title:{zh:"SUPER MAGNET",en:"SUPER MAGNET"},
+  text:{zh:"超强吸力，星星瞬间靠近",en:"Ultra pull, instant star rush"},
+  message:{zh:"超级磁铁！星星直接被 Nimi 的魅力吸过来。",en:"Super magnet! Stars fly in because Nimi is irresistible."}
+};
+
+const catchTexts={
+  zh:[
+    "Nimi 一接住，我的心也跟着掉进来了。",
+    "这颗星星不是落下来的，是被 Nimi 迷晕的。",
+    "Nimi 手感太好了，星星都想主动贴贴。",
+    "接住啦，奖励 Nimi 一个偷偷的亲亲。",
+    "这颗星星说：我今晚只想被 Nimi 接住。",
+    "Nimi 这么会接，是不是也会接住我的喜欢？",
+    "星星都往 Nimi 那边跑，我也想。",
+    "这一颗是小情书，落款是：一直喜欢 Nimi。",
+    "Nimi 接住星星，我负责心动。",
+    "这不是星星，这是想靠近 Nimi 的借口。",
+    "星河偏心 Nimi，我也偏心 Nimi。",
+    "Nimi 再接一颗，我就再喜欢你一点点。"
+  ],
+  en:[
+    "Nimi caught a star, and my heart fell too.",
+    "That star did not fall. It got weak for Nimi.",
+    "Even the stars want to get close to Nimi.",
+    "Caught it. Nimi deserves a secret kiss.",
+    "That star said: I only want Nimi tonight.",
+    "Nimi catches stars. Can Nimi catch my heart too?",
+    "The stars run to Nimi. Honestly, same.",
+    "This one is a tiny love letter for Nimi.",
+    "Nimi catches the star. I catch feelings.",
+    "That was not a star. It was an excuse to be near Nimi.",
+    "The galaxy is biased toward Nimi. So am I.",
+    "One more star, one more reason to love Nimi."
+  ]
+};
+
+const sweetTexts={
+  zh:[
+    "甜心星！这一下甜到犯规。",
+    "NIMI 暴击！心动值直接爆表。",
+    "粉色暴击！Nimi 也太会了吧。",
+    "这颗星星亲了 Nimi 一下才进来的。",
+    "甜到发光，像 Nimi 看过来的那一秒。",
+    "完了，这颗星星也沦陷了。"
+  ],
+  en:[
+    "Sweet star! That was illegally cute.",
+    "NIMI crit! Heart level maxed out.",
+    "Pink crit! Nimi is too good.",
+    "That star kissed Nimi before landing.",
+    "Sweet enough to glow.",
+    "That star fell for Nimi too."
+  ]
+};
+
+const missTexts={
+  zh:[
+    "没关系，下一颗星星会自己来哄 Nimi。",
+    "差一点点，星星害羞逃走了。",
+    "不急，Nimi 站在那里就已经赢了。",
+    "这颗没接住，但我的喜欢接住你了。",
+    "星星跑了，我没跑，我还在喜欢 Nimi。"
+  ],
+  en:[
+    "It's okay. The next star will comfort Nimi.",
+    "So close. That star got shy.",
+    "No rush. Nimi already wins by being here.",
+    "Missed the star, still caught my heart.",
+    "That star left. I did not. I still like Nimi."
+  ]
+};
+
+const shieldTexts={
+  zh:[
+    "护盾救场！不许欺负 Nimi。",
+    "这次不算，宇宙舍不得扣 Nimi 的血。",
+    "护盾挡住啦，Nimi 只负责可爱。",
+    "MISS 抵消！Nimi 被偏爱了。"
+  ],
+  en:[
+    "Shield save! No bullying Nimi.",
+    "This one does not count. The sky loves Nimi.",
+    "Shield blocked it. Nimi only needs to be cute.",
+    "Miss cancelled. Nimi is protected."
+  ]
+};
+
+const healTexts={
+  zh:[
+    "回血爱心！Nimi 又被甜甜地哄好了。",
+    "生命恢复，继续被星星宠着。",
+    "爱心补给到了，Nimi 可以继续发光。",
+    "回血成功，这颗爱心很懂事。"
+  ],
+  en:[
+    "Healing heart! Nimi is sweetly recovered.",
+    "Life restored. Stars keep spoiling Nimi.",
+    "Heart supply received. Keep glowing.",
+    "Healed. That heart knew what to do."
+  ]
+};
+
+function L(key){return I18N[lang][key]}
+function nameOf(item){return lang==="zh"?item.zh:item.en}
+function descOf(item){return lang==="zh"?item.zhDesc:item.enDesc}
+function mode(){
+  const list=MODES[category]||MODES.timer;
+  return list.find(m=>m.id===selectedMode)||list[0];
+}
+function character(){return CHARACTERS.find(c=>c.id===selectedCharacter)||CHARACTERS[0]}
+function trailStyle(){return TRAILS.find(t=>t.id===selectedTrail)||TRAILS[0]}
+function rand(min,max){return Math.random()*(max-min)+min}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function choose(arr,last){
+  if(arr.length<=1)return arr[0];
+  let item=arr[Math.floor(Math.random()*arr.length)];
+  let guard=0;
+  while(item===last&&guard<8){
+    item=arr[Math.floor(Math.random()*arr.length)];
+    guard++;
+  }
+  return item;
+}
+
+function initMusic(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+}
+function playTone(freq,start,duration,type,volume){
+  if(!audioCtx)return;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type=type||"sine";
+  osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(volume,start+.02);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(start);
+  osc.stop(start+duration+.03);
+}
+function playMusicStep(){
+  if(!musicOn||!audioCtx)return;
+  const now=audioCtx.currentTime;
+  const melody=[523.25,659.25,783.99,659.25,587.33,739.99,880,739.99,659.25,783.99,987.77,783.99,587.33,659.25,783.99,1046.5];
+  const bass=[261.63,261.63,329.63,329.63,293.66,293.66,392,392];
+  const note=melody[musicStep%melody.length];
+  const bassNote=bass[Math.floor(musicStep/2)%bass.length];
+  playTone(note,now,.28,"sine",.035);
+  if(musicStep%2===0)playTone(bassNote,now,.55,"triangle",.025);
+  if(musicStep%4===0)playTone(note*2,now+.04,.18,"sine",.018);
+  musicStep++;
+}
+function startMusic(){
+  initMusic();
+  if(musicOn)return;
+  musicOn=true;
+  musicBtn.textContent=L("musicOn");
+  playMusicStep();
+  musicTimer=setInterval(playMusicStep,260);
+}
+function stopMusic(){
+  musicOn=false;
+  musicBtn.textContent=L("musicOff");
+  if(musicTimer){
+    clearInterval(musicTimer);
+    musicTimer=null;
+  }
+}
+function toggleMusic(){
+  if(musicOn)stopMusic();
+  else startMusic();
+}
+
+function setStaticLanguage(){
+  tagText.textContent=L("tag");
+  subtitleText.textContent=L("subtitle");
+  scoreLabel.textContent=L("score");
+  bestLabel.textContent=L("best");
+  timeLabel.textContent=L("time");
+  langBtn.textContent=L("langButton");
+  musicBtn.textContent=musicOn?L("musicOn"):L("musicOff");
+  pauseBtn.textContent=phase==="paused"?L("resume"):L("pause");
+  pauseTitle.textContent=L("paused");
+  pauseSub.textContent=L("pauseSub");
+  resumeBtn.textContent=L("resumeGame");
+  backToMenuBtn.textContent=L("backToMenu");
+  endGameBtn.textContent=L("endGame");
+  updateHudLabels();
+  renderScreen();
+}
+
+function renderScreen(){
+  if(screen==="cover")renderCover();
+  if(screen==="main")renderMainModes();
+  if(screen==="sub")renderSubModes();
+  if(screen==="result")renderResult();
+}
+
+function useModalScroll(scroll){
+  modal.className=scroll?"modal scroll":"modal";
+}
+
+function renderCover(){
+  screen="cover";
+  phase="intro";
+  overlay.style.display="flex";
+  pauseBtn.style.display="none";
+  characterPill.style.display="none";
+  livesEl.style.display="none";
+  powerLabel.classList.remove("show");
+  useModalScroll(false);
+
+  modal.innerHTML=`
+    <div class="poster">
+      <div class="poster-stars"></div>
+      <div class="poster-inner">
+        <div class="poster-badge">${L("coverBadge")}</div>
+        <div class="poster-title">${L("coverTitle")}</div>
+        <div class="poster-love">${L("coverLove")}</div>
+        <div class="poster-orbit">
+          <div class="poster-dot">⭐</div>
+          <div class="poster-dot">💗</div>
+          <div class="poster-dot">✨</div>
+          <div class="poster-heart">💞</div>
+        </div>
+        <div class="poster-actions">
+          <button class="primary-btn" id="coverStartBtn">${L("coverStart")}</button>
+          <button class="soft-btn" id="coverLangBtn">${L("coverLang")}</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("coverStartBtn").onclick=()=>{
+    screen="main";
+    renderMainModes();
+  };
+
+  document.getElementById("coverLangBtn").onclick=()=>{
+    lang=lang==="zh"?"en":"zh";
+    setStaticLanguage();
+  };
+
+  messageEl.textContent=lang==="zh"?"欢迎来到 Nimi 的专属星河。":"Welcome to Nimi's private galaxy.";
+  targetText.textContent=L("selectMode");
+  modeLabel.textContent="Nimi Star Rush";
+}
+
+function renderMainModes(){
+  screen="main";
+  phase="intro";
+  overlay.style.display="flex";
+  pauseBtn.style.display="none";
+  characterPill.style.display="none";
+  livesEl.style.display="none";
+  useModalScroll(true);
+
+  modal.innerHTML=`
+    <div class="modal-icon">💗</div>
+    <h2>${L("mainTitle")}</h2>
+    <p>${L("mainText")}</p>
+
+    <div class="big-mode-grid">
+      <button class="big-mode-card" data-cat="endless">
+        <div class="big-mode-icon">💗</div>
+        <div class="big-mode-name">${L("endlessTitle")}</div>
+        <div class="big-mode-sub">${L("endlessSub")}</div>
+      </button>
+
+      <button class="big-mode-card" data-cat="frenzy">
+        <div class="big-mode-icon">🌙</div>
+        <div class="big-mode-name">${L("frenzyTitle")}</div>
+        <div class="big-mode-sub">${L("frenzySub")}</div>
+      </button>
+
+      <button class="big-mode-card" data-cat="timer">
+        <div class="big-mode-icon">⏱️</div>
+        <div class="big-mode-name">${L("timerTitle")}</div>
+        <div class="big-mode-sub">${L("timerSub")}</div>
+      </button>
+    </div>
+
+    <div class="poster-actions">
+      <button class="soft-btn" id="backCoverBtn">${L("back")}</button>
+    </div>
+  `;
+
+  document.querySelectorAll(".big-mode-card").forEach(btn=>{
+    btn.onclick=()=>{
+      category=btn.dataset.cat;
+      selectedMode=MODES[category][0].id;
+      screen="sub";
+      renderSubModes();
+    };
+  });
+
+  document.getElementById("backCoverBtn").onclick=()=>{
+    screen="cover";
+    renderCover();
+  };
+
+  messageEl.textContent=L("mainText");
+  targetText.textContent=L("selectMode");
+  modeLabel.textContent=L("mainTitle");
+}
+
+function renderSubModes(){
+  screen="sub";
+  useModalScroll(true);
+  const list=MODES[category];
+
+  let categoryTitle="";
+  if(category==="endless")categoryTitle=L("endlessTitle");
+  if(category==="frenzy")categoryTitle=L("frenzyTitle");
+  if(category==="timer")categoryTitle=L("timerTitle");
+
+  modal.innerHTML=`
+    <div class="modal-icon">${category==="endless"?"💗":category==="frenzy"?"🌙":"⏱️"}</div>
+    <h2>${categoryTitle}</h2>
+    <p>${lang==="zh"?"选择具体玩法、角色和拖尾，然后进入 Nimi 的星河。":"Choose a rule, character, and trail before entering Nimi's galaxy."}</p>
+
+    <div class="section-title">${L("subTitle")}</div>
+    <div class="submode-grid">
+      ${list.map(m=>`
+        <button class="submode-btn ${m.id===selectedMode?"active":""}" data-mode="${m.id}">
+          <div class="submode-name">${m.icon} ${nameOf(m)}</div>
+          <div class="submode-desc">${descOf(m)}</div>
+        </button>
+      `).join("")}
+    </div>
+
+    <div class="selector-layout">
+      <div class="selector-panel">
+        <div class="section-title">${L("characterTitle")}</div>
+        <div class="pick-grid">
+          ${CHARACTERS.map(c=>`
+            <button class="pick-btn ${c.id===selectedCharacter?"active":""}" data-char="${c.id}">
+              <div class="pick-icon">${c.icon}</div>
+              <div class="pick-name">${nameOf(c)}</div>
+              <div class="pick-sub">${lang==="zh"?"角色":"Character"}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="selector-panel">
+        <div class="section-title">${L("trailTitle")}</div>
+        <div class="pick-grid">
+          ${TRAILS.map(t=>`
+            <button class="pick-btn ${t.id===selectedTrail?"active":""}" data-trail="${t.id}">
+              <div class="pick-icon">${t.icon}</div>
+              <div class="pick-name">${nameOf(t)}</div>
+              <div class="pick-sub">${lang==="zh"?"拖尾":"Trail"}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="poster-actions">
+      <button class="soft-btn" id="backMainBtn">${L("back")}</button>
+      <button class="primary-btn" id="startBtn">${L("start")}</button>
+    </div>
+  `;
+
+  document.querySelectorAll("[data-mode]").forEach(btn=>{
+    btn.onclick=()=>{
+      selectedMode=btn.dataset.mode;
+      renderSubModes();
+    };
+  });
+
+  document.querySelectorAll("[data-char]").forEach(btn=>{
+    btn.onclick=()=>{
+      selectedCharacter=btn.dataset.char;
+      renderSubModes();
+    };
+  });
+
+  document.querySelectorAll("[data-trail]").forEach(btn=>{
+    btn.onclick=()=>{
+      selectedTrail=btn.dataset.trail;
+      renderSubModes();
+    };
+  });
+
+  document.getElementById("backMainBtn").onclick=()=>{
+    screen="main";
+    renderMainModes();
+  };
+
+  document.getElementById("startBtn").onclick=startGame;
+
+  updateHudLabels();
+  messageEl.textContent=lang==="zh"?"角色和拖尾已经准备好啦，Nimi 可以出发了。":"Character and trail are ready. Nimi can go.";
+}
+
+function renderResult(){
+  screen="result";
+  overlay.style.display="flex";
+  pauseBtn.style.display="none";
+  powerLabel.classList.remove("show");
+  useModalScroll(true);
+
+  let title=phase==="lose"?L("gameOver"):L("clear");
+  let text=phase==="lose"?L("gameOverText"):L("clearText");
+  let icon=phase==="lose"?"⭐":"✨";
+
+  if(score===521){
+    title=L("egg521Big");
+    text=L("egg521Small");
+    icon="💞";
+  }
+
+  modal.innerHTML=`
+    <div class="modal-icon">${icon}</div>
+    <h2>${title}</h2>
+    <p>${text}</p>
+    <div class="result" style="display:block">${L("resultScore")} ${score} · ${L("resultBest")} ${bestScore}</div>
+    <div class="poster-actions">
+      <button class="soft-btn" id="resultMenuBtn">${L("backToMenu")}</button>
+      <button class="primary-btn" id="resultAgainBtn">${L("again")}</button>
+    </div>
+  `;
+
+  document.getElementById("resultMenuBtn").onclick=()=>{
+    screen="main";
+    renderMainModes();
+  };
+
+  document.getElementById("resultAgainBtn").onclick=startGame;
+}
+
+function updateHudLabels(){
+  const m=mode();
+  const c=character();
+  const tr=trailStyle();
+
+  characterPill.textContent=`${c.icon} ${nameOf(c)} · ${tr.icon} ${nameOf(tr)}`;
+
+  if(!category||!selectedMode){
+    targetText.textContent=L("selectMode");
+    modeLabel.textContent="Nimi Star Rush";
+    return;
+  }
+
+  targetText.textContent=nameOf(m);
+  modeLabel.textContent=(lang==="zh"?"模式：":"Mode: ")+nameOf(m);
+  livesEl.style.display=(m.lives&&phase==="playing")?"block":"none";
+}
+
+function initBackground(){
+  clouds=[];
+  twinkles=[];
+  petals=[];
+
+  for(let i=0;i<8;i++){
+    clouds.push({x:rand(0,W),y:rand(35,180),scale:rand(.7,1.4),speed:rand(8,22),alpha:rand(.16,.42)});
+  }
+
+  for(let i=0;i<90;i++){
+    twinkles.push({x:rand(0,W),y:rand(0,H*.8),r:rand(1,2.6),phase:rand(0,Math.PI*2),speed:rand(1,3.2)});
+  }
+
+  for(let i=0;i<28;i++){
+    petals.push({x:rand(0,W),y:rand(0,H),size:rand(4,9),speed:rand(14,35),sway:rand(10,30),phase:rand(0,Math.PI*2)});
+  }
+}
+
+function pressure(){
+  const m=mode();
+  if(!m)return 0;
+  if(m.time===null)return clamp(elapsed/150,0,1);
+  return clamp(elapsed/m.time,0,1);
+}
+
+function randomStarType(){
+  const m=mode();
+  const roll=Math.random();
+
+  if(m.lives&&roll<m.healRate)return"heal";
+  if(roll<.016)return"superMagnet";
+  if(roll<m.giftRate+.016)return"gift";
+  if(roll<m.giftRate+.016+m.sweetRate)return"sweet";
+  return"normal";
+}
+
+function createStar(type){
+  const m=mode();
+  const starType=type||randomStarType();
+  const p=pressure();
+  const level=Math.floor(score/30)+1;
+
+  const r=
+    starType==="normal"?rand(11,16):
+    starType==="gift"?rand(20,25):
+    starType==="heal"?rand(18,23):
+    starType==="superMagnet"?rand(22,27):
+    rand(16,22);
+
+  if(m.allSide){
+    const edge=Math.floor(rand(0,4));
+    let x,y;
+
+    if(edge===0){x=rand(0,W);y=-40}
+    else if(edge===1){x=W+40;y=rand(0,H)}
+    else if(edge===2){x=rand(0,W);y=H+40}
+    else{x=-40;y=rand(0,H)}
+
+    const targetX=rand(W*.15,W*.85);
+    const targetY=rand(H*.14,H*.84);
+    const dx=targetX-x;
+    const dy=targetY-y;
+    const dist=Math.sqrt(dx*dx+dy*dy)||1;
+    const bonusSpeed=starType==="superMagnet"?120:0;
+    const speed=(rand(110,170)+level*5+p*150+bonusSpeed)*m.speed;
+
+    return{
+      x,y,r,
+      vx:(dx/dist)*speed,
+      vy:(dy/dist)*speed,
+      rot:rand(0,Math.PI*2),
+      spin:rand(-2.5,2.5),
+      type:starType,
+      fromEdge:true,
+      magnetLocked:false,
+      superMagnetProtected:false
+    };
+  }
+
+  const baseSpeed=(rand(92,150)+level*7+p*170)*m.speed;
+  const superSpeed=starType==="superMagnet"?1.55:1;
+
+  return{
+    x:rand(35,W-35),
+    y:-40,
+    r,
+    vx:rand(-25,25)*(1+p*.8),
+    vy:baseSpeed*superSpeed,
+    rot:rand(0,Math.PI*2),
+    spin:rand(-2.5,2.5),
+    type:starType,
+    fromEdge:false,
+    magnetLocked:false,
+    superMagnetProtected:false
+  };
+}
+
+function addFloatingText(x,y,text,color,size){
+  floatingTexts.push({x,y,text,color,size,life:.9,maxLife:.9});
+}
+
+function createParticles(x,y,color,count,power){
+  for(let i=0;i<count;i++){
+    const angle=rand(0,Math.PI*2);
+    const speed=rand(40,power);
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed-rand(20,90),
+      life:rand(.45,1.05),
+      maxLife:1.05,
+      size:rand(2,6),
+      color
+    });
+  }
+}
+
+function createHeartBurst(x,y){
+  for(let i=0;i<22;i++){
+    const angle=rand(0,Math.PI*2);
+    const speed=rand(55,190);
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:rand(.65,1.2),
+      maxLife:1.2,
+      size:rand(7,14),
+      color:choose(["#fb7185","#ec4899","#d946ef","#ffffff"]),
+      heart:true
+    });
+  }
+}
+
+function triggerNimiBurst(){
+  nimiBurst.classList.remove("show");
+  void nimiBurst.offsetWidth;
+  nimiBurst.classList.add("show");
+}
+
+function triggerFlash(){
+  screenFlash.classList.remove("show");
+  void screenFlash.offsetWidth;
+  screenFlash.classList.add("show");
+}
+
+function showRewardBanner(title,text){
+  rewardBanner.classList.remove("show");
+  void rewardBanner.offsetWidth;
+  rewardTitle.textContent=title;
+  rewardText.textContent=text;
+  rewardBanner.classList.add("show");
+}
+
+function showEasterEgg(big,small){
+  easterBig.textContent=big;
+  easterSmall.textContent=small;
+  easterEgg.classList.remove("show");
+  void easterEgg.offsetWidth;
+  easterEgg.classList.add("show");
+  triggerFlash();
+  triggerNimiBurst();
+  createHeartBurst(playerX,playerY);
+  shakeTime=.45;
+}
+
+function checkEggs(){
+  if(!egg520Shown&&score>=520){
+    egg520Shown=true;
+    showEasterEgg(L("egg520Big"),L("egg520Small"));
+    messageEl.textContent=lang==="zh"?"520 彩蛋触发！SSK 藏在星光里面啦。":"520 easter egg unlocked! SSK is hidden in the stars.";
+  }
+}
+
+function activateReward(reward){
+  showRewardBanner(reward.title[lang],reward.text[lang]);
+  triggerFlash();
+  triggerNimiBurst();
+  messageEl.textContent=reward.message[lang];
+  shakeTime=.35;
+
+  shockwaves.push({x:playerX,y:playerY,r:10,life:.75,maxLife:.75});
+  createHeartBurst(playerX,playerY);
+
+  if(reward.type==="superMagnet"){
+    superMagnetTime=Math.max(superMagnetTime,6.5);
+    magnetTime=Math.max(magnetTime,6.5);
+  }
+
+  if(reward.type==="double")doubleTime=Math.max(doubleTime,8);
+  if(reward.type==="magnet")magnetTime=Math.max(magnetTime,8);
+  if(reward.type==="slow")slowTime=Math.max(slowTime,7);
+  if(reward.type==="shield")shieldTime=Math.max(shieldTime,12);
+
+  if(reward.type==="clear"){
+    clearQueued=true;
+  }
+}
+
+function processClearQueue(){
+  if(!clearQueued)return;
+
+  clearQueued=false;
+
+  let cleared=0;
+  const remaining=[];
+
+  for(const star of stars){
+    const keep=star.type==="gift"||star.type==="heal"||star.type==="superMagnet";
+    if(keep){
+      remaining.push(star);
+    }else{
+      createParticles(star.x,star.y,"#f9a8d4",8,160);
+      cleared++;
+    }
+  }
+
+  stars=remaining;
+
+  const bonus=Math.min(40,cleared*2);
+  score+=bonus;
+  bestScore=Math.max(bestScore,score);
+  addFloatingText(playerX,playerY-58,"CLEAR +"+bonus,"#d946ef",26);
+  checkEggs();
+}
+
+function triggerReward(){
+  const reward=choose(REWARDS,lastRewardTitle);
+  lastRewardTitle=reward.title.en;
+  activateReward(reward);
+}
+
+function triggerHeal(){
+  triggerFlash();
+  triggerNimiBurst();
+  createHeartBurst(playerX,playerY);
+
+  if(missed>0){
+    missed--;
+    messageEl.textContent=choose(healTexts[lang],"");
+    showRewardBanner(lang==="zh"?"回血 +1":"HEAL +1",lang==="zh"?"生命恢复":"Life restored");
+    addFloatingText(playerX,playerY-58,"HEAL +1","#ec4899",28);
+  }else{
+    score+=8;
+    bestScore=Math.max(bestScore,score);
+    messageEl.textContent=lang==="zh"?"满血奖励 +8，Nimi 状态好得像刚被亲过。":"Full-life bonus +8. Nimi is glowing.";
+    showRewardBanner(lang==="zh"?"满血奖励 +8":"BONUS +8",lang==="zh"?"爱心变成分数":"Full-life reward");
+    addFloatingText(playerX,playerY-58,"BONUS +8","#ec4899",28);
+    checkEggs();
+  }
+}
+
+function collectStar(star){
+  star.magnetLocked=false;
+  star.superMagnetProtected=false;
+
+  if(star.type==="gift"){
+    triggerReward();
+    addFloatingText(star.x,playerY-22,"POWER UP!","#d946ef",24);
+    createParticles(star.x,playerY,"#d946ef",28,220);
+    return;
+  }
+
+  if(star.type==="superMagnet"){
+    activateReward(SUPER_MAGNET);
+    addFloatingText(star.x,playerY-22,"SUPER MAGNET!","#d946ef",26);
+    createParticles(star.x,playerY,"#d946ef",34,260);
+    return;
+  }
+
+  if(star.type==="heal"){
+    triggerHeal();
+    createParticles(star.x,playerY,"#fb7185",30,220);
+    return;
+  }
+
+  let gain=star.type==="sweet"?3:1;
+  if(doubleTime>0)gain*=2;
+  gain=Math.max(1,Math.round(gain*mode().scoreBonus));
+
+  score+=gain;
+  bestScore=Math.max(bestScore,score);
+
+  const color=star.type==="sweet"?"#d946ef":"#fff7ad";
+  createParticles(star.x,playerY,color,star.type==="sweet"?18:11,star.type==="sweet"?190:130);
+  addFloatingText(star.x,playerY-22,"+"+gain,star.type==="sweet"?"#d946ef":"#be185d",star.type==="sweet"?24:20);
+
+  if(star.type==="sweet"){
+    triggerNimiBurst();
+    messageEl.textContent=choose(sweetTexts[lang],lastCatchText);
+  }else{
+    lastCatchText=choose(catchTexts[lang],lastCatchText);
+    messageEl.textContent=lastCatchText;
+  }
+
+  checkEggs();
+}
+
+function tryMagnetCatch(star,dt){
+  const centerX=playerX;
+  const centerY=playerY+BASKET_H*.45;
+  const dx=centerX-star.x;
+  const dy=centerY-star.y;
+  const dist=Math.sqrt(dx*dx+dy*dy)||1;
+
+  if(superMagnetTime>0){
+    const radius=540;
+    if(dist<radius){
+      star.magnetLocked=true;
+      star.superMagnetProtected=true;
+      const follow=Math.min(1,dt*14.5);
+      star.x+=dx*follow;
+      star.y+=dy*follow;
+      star.vx=0;
+      star.vy=0;
+      star.x=clamp(star.x,8,W-8);
+      star.y=clamp(star.y,8,H-8);
+      if(dist<92)return true;
+    }
+    return false;
+  }
+
+  if(magnetTime>0){
+    const radius=195;
+    if(dist<radius){
+      star.vx+=(dx/dist)*330*dt;
+      star.vy+=(dy/dist)*330*dt;
+      const speed=Math.sqrt(star.vx*star.vx+star.vy*star.vy);
+      if(speed>400){
+        star.vx=(star.vx/speed)*400;
+        star.vy=(star.vy/speed)*400;
+      }
+      if(dist<43)return true;
+    }
+  }
+
+  return false;
+}
+
+function drawStarShape(x,y,radius,color,rotation){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const angle=-Math.PI/2+i*Math.PI/5;
+    const r=i%2===0?radius:radius*.45;
+    const px=Math.cos(angle)*r;
+    const py=Math.sin(angle)*r;
+    if(i===0)ctx.moveTo(px,py);
+    else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHeart(x,y,size,color){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(size/30,size/30);
+  ctx.beginPath();
+  ctx.moveTo(0,8);
+  ctx.bezierCurveTo(-18,-8,-28,10,0,28);
+  ctx.bezierCurveTo(28,10,18,-8,0,8);
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function drawGift(x,y,size,rotation){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.shadowBlur=24;
+  ctx.shadowColor="#d946ef";
+
+  const s=size;
+  ctx.fillStyle="#ec4899";
+  ctx.strokeStyle="#ffffff";
+  ctx.lineWidth=3;
+
+  roundRect(-s*.7,-s*.3,s*1.4,s*1.1,6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle="#fff";
+  ctx.fillRect(-s*.1,-s*.3,s*.2,s*1.1);
+  ctx.fillRect(-s*.7,s*.1,s*1.4,s*.18);
+
+  ctx.beginPath();
+  ctx.ellipse(-s*.25,-s*.45,s*.28,s*.18,-.45,0,Math.PI*2);
+  ctx.ellipse(s*.25,-s*.45,s*.28,s*.18,.45,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawHealItem(x,y,size,rotation){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.shadowBlur=30;
+  ctx.shadowColor="#fb7185";
+  drawHeart(0,-6,size*1.6,"#fb7185");
+
+  ctx.strokeStyle="#ffffff";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.arc(0,0,size*.95,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.fillStyle="#ffffff";
+  ctx.font="900 "+Math.floor(size*.9)+"px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("+",0,-2);
+  ctx.restore();
+}
+
+function drawSuperMagnetItem(x,y,size,rotation){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.shadowBlur=34;
+  ctx.shadowColor="#d946ef";
+
+  ctx.strokeStyle="#ffffff";
+  ctx.lineWidth=6;
+  ctx.beginPath();
+  ctx.arc(0,0,size*1.1,.2*Math.PI,1.8*Math.PI);
+  ctx.stroke();
+
+  ctx.strokeStyle="#d946ef";
+  ctx.lineWidth=8;
+  ctx.beginPath();
+  ctx.arc(0,0,size*.78,.2*Math.PI,1.8*Math.PI);
+  ctx.stroke();
+
+  ctx.fillStyle="#ffffff";
+  ctx.font="900 "+Math.floor(size*.7)+"px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("M",0,1);
+  ctx.restore();
+}
+
+function drawBackground(dt){
+  const p=pressure();
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,slowTime>0||doubleTime>0||superMagnetTime>0?"#f0abfc":"#f5d0fe");
+  g.addColorStop(.48,"#fbcfe8");
+  g.addColorStop(1,category==="frenzy"?"#ffd0dc":"#ffe4e6");
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  if(category==="frenzy"){
+    const rg=ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,520);
+    rg.addColorStop(0,"rgba(255,255,255,"+(.25+p*.2)+")");
+    rg.addColorStop(.4,"rgba(244,114,182,"+(.12+p*.18)+")");
+    rg.addColorStop(1,"rgba(217,70,239,0)");
+    ctx.fillStyle=rg;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  if(slowTime>0||doubleTime>0||magnetTime>0||superMagnetTime>0||shieldTime>0){
+    const pulse=.38+Math.sin(performance.now()/130)*.15;
+    const rg=ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,500);
+    rg.addColorStop(0,"rgba(255,255,255,"+pulse+")");
+    rg.addColorStop(.35,"rgba(244,114,182,0.20)");
+    rg.addColorStop(1,"rgba(217,70,239,0)");
+    ctx.fillStyle=rg;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  for(const t of twinkles){
+    const alpha=.35+Math.sin(performance.now()/1000*t.speed+t.phase)*.35;
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle="#ffffff";
+    ctx.beginPath();
+    ctx.arc(t.x,t.y,t.r,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha=1;
+
+  for(const c of clouds){
+    c.x+=c.speed*dt;
+    if(c.x>W+160)c.x=-160;
+    ctx.globalAlpha=c.alpha;
+    ctx.fillStyle="#ffffff";
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    ctx.scale(c.scale,c.scale);
+    ctx.beginPath();
+    ctx.ellipse(0,0,55,23,0,0,Math.PI*2);
+    ctx.ellipse(32,-12,38,30,0,0,Math.PI*2);
+    ctx.ellipse(70,0,55,25,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha=1;
+  }
+
+  for(const ptl of petals){
+    ptl.y+=ptl.speed*dt;
+    ptl.x+=Math.sin(performance.now()/700+ptl.phase)*ptl.sway*dt;
+    if(ptl.y>H+20){
+      ptl.y=-20;
+      ptl.x=rand(0,W);
+    }
+    ctx.globalAlpha=.35;
+    drawHeart(ptl.x,ptl.y,ptl.size,"#ffffff");
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawTrail(){
+  const tr=trailStyle();
+
+  for(const item of trail){
+    const alpha=item.life/item.maxLife;
+    ctx.globalAlpha=alpha*.58;
+
+    if(tr.id==="hearts"){
+      drawHeart(item.x,item.y,item.size*1.35,tr.color);
+    }else if(tr.id==="sparkles"||tr.id==="magic"){
+      drawStarShape(item.x,item.y,item.size*1.15,tr.color,item.rot);
+    }else if(tr.id==="moons"){
+      ctx.fillStyle=tr.color;
+      ctx.beginPath();
+      ctx.arc(item.x,item.y,item.size,.2*Math.PI,1.8*Math.PI);
+      ctx.fill();
+    }else if(tr.id==="kiss"){
+      ctx.font="900 "+item.size*2.2+"px Arial";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillText("💋",item.x,item.y);
+    }else{
+      ctx.font="900 "+item.size*2.1+"px Arial";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillText("🌸",item.x,item.y);
+    }
+
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawCharacter(){
+  const c=character();
+  const x=playerX;
+  const y=playerY;
+
+  drawTrail();
+
+  if(superMagnetTime>0){
+    ctx.save();
+    ctx.globalAlpha=.32+Math.sin(performance.now()/70)*.14;
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=12;
+    ctx.beginPath();
+    ctx.arc(x,y+18,190,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.strokeStyle="#d946ef";
+    ctx.lineWidth=7;
+    ctx.beginPath();
+    ctx.arc(x,y+18,145,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.strokeStyle="#fb7185";
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.arc(x,y+18,95,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }else if(magnetTime>0){
+    ctx.save();
+    ctx.globalAlpha=.25+Math.sin(performance.now()/100)*.1;
+    ctx.strokeStyle="#d946ef";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.arc(x,y+18,92,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if(shieldTime>0&&mode().lives){
+    ctx.save();
+    ctx.globalAlpha=.28+Math.sin(performance.now()/100)*.12;
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=6;
+    ctx.beginPath();
+    ctx.arc(x,y+18,70,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+
+  if(c.id==="nimi"){
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.arc(x,y+4,43,Math.PI,Math.PI*2);
+    ctx.stroke();
+
+    const gradient=ctx.createLinearGradient(x-56,y,x+56,y);
+    gradient.addColorStop(0,"#fb7185");
+    gradient.addColorStop(.55,"#ec4899");
+    gradient.addColorStop(1,"#d946ef");
+
+    roundRect(x-56,y,112,44,17);
+    ctx.fillStyle=gradient;
+    ctx.fill();
+    ctx.stroke();
+
+    drawHeart(x,y+8,25,"#ffffff");
+  }
+
+  if(c.id==="bunny"){
+    ctx.fillStyle="#ffffff";
+    ctx.strokeStyle="#ec4899";
+    ctx.lineWidth=4;
+
+    ctx.beginPath();
+    ctx.ellipse(x-20,y-12,13,38,-.25,0,Math.PI*2);
+    ctx.ellipse(x+20,y-12,13,38,.25,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(x,y+20,58,34,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle="#831843";
+    ctx.beginPath();
+    ctx.arc(x-15,y+15,3,0,Math.PI*2);
+    ctx.arc(x+15,y+15,3,0,Math.PI*2);
+    ctx.fill();
+
+    drawHeart(x,y+27,14,"#fb7185");
+  }
+
+  if(c.id==="kitty"){
+    ctx.fillStyle="#fff7ed";
+    ctx.strokeStyle="#ec4899";
+    ctx.lineWidth=4;
+
+    ctx.beginPath();
+    ctx.moveTo(x-42,y+8);
+    ctx.lineTo(x-28,y-24);
+    ctx.lineTo(x-10,y+1);
+    ctx.lineTo(x+10,y+1);
+    ctx.lineTo(x+28,y-24);
+    ctx.lineTo(x+42,y+8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(x,y+22,58,34,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle="#831843";
+    ctx.beginPath();
+    ctx.arc(x-16,y+17,3,0,Math.PI*2);
+    ctx.arc(x+16,y+17,3,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle="#831843";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y+22,6,0,Math.PI);
+    ctx.stroke();
+  }
+
+  if(c.id==="angel"){
+    ctx.fillStyle="#fef3c7";
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=5;
+
+    ctx.beginPath();
+    ctx.ellipse(x,y+20,55,32,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle="#d946ef";
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.ellipse(x,y-14,28,8,0,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.fillStyle="#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(x-50,y+18,20,31,-.5,0,Math.PI*2);
+    ctx.ellipse(x+50,y+18,20,31,.5,0,Math.PI*2);
+    ctx.fill();
+
+    drawHeart(x,y+18,20,"#d946ef");
+  }
+
+  if(c.id==="demon"){
+    ctx.fillStyle="#d946ef";
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=5;
+
+    ctx.beginPath();
+    ctx.moveTo(x-42,y+10);
+    ctx.lineTo(x-28,y-22);
+    ctx.lineTo(x-5,y+4);
+    ctx.lineTo(x+5,y+4);
+    ctx.lineTo(x+28,y-22);
+    ctx.lineTo(x+42,y+10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(x,y+24,58,33,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    drawHeart(x,y+23,20,"#ffffff");
+  }
+
+  if(c.id==="strawberry"){
+    ctx.fillStyle="#fb7185";
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=5;
+
+    ctx.beginPath();
+    ctx.moveTo(x,y+50);
+    ctx.bezierCurveTo(x-62,y+20,x-48,y-22,x,y-2);
+    ctx.bezierCurveTo(x+48,y-22,x+62,y+20,x,y+50);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle="#ffffff";
+    for(let i=0;i<7;i++){
+      ctx.beginPath();
+      ctx.arc(x+Math.sin(i*2.1)*30,y+8+(i%3)*10,2.2,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle="#86efac";
+    ctx.beginPath();
+    ctx.moveTo(x-14,y-6);
+    ctx.lineTo(x,y-24);
+    ctx.lineTo(x+14,y-6);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawStars(){
+  for(const s of stars){
+    ctx.save();
+
+    if(s.type==="gift"){
+      drawGift(s.x,s.y,s.r,s.rot);
+    }else if(s.type==="heal"){
+      drawHealItem(s.x,s.y,s.r,s.rot);
+    }else if(s.type==="superMagnet"){
+      drawSuperMagnetItem(s.x,s.y,s.r,s.rot);
+    }else{
+      ctx.shadowBlur=s.type==="sweet"?24:15;
+      ctx.shadowColor=s.type==="sweet"?"#d946ef":"#ffffff";
+      drawStarShape(s.x,s.y,s.r,s.type==="sweet"?"#d946ef":"#fff7ad",s.rot);
+
+      if(s.type==="sweet"){
+        drawHeart(s.x,s.y-2,s.r*.9,"#ffffff");
+      }
+    }
+
+    ctx.restore();
+  }
+}
+
+function drawParticles(dt){
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.life-=dt;
+    p.x+=p.vx*dt;
+    p.y+=p.vy*dt;
+    p.vy+=120*dt;
+
+    if(p.life<=0){
+      particles.splice(i,1);
+      continue;
+    }
+
+    const alpha=Math.max(0,p.life/p.maxLife);
+    ctx.globalAlpha=alpha;
+
+    if(p.heart){
+      drawHeart(p.x,p.y,p.size,p.color);
+    }else{
+      ctx.fillStyle=p.color;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha=1;
+  }
+
+  for(let i=floatingTexts.length-1;i>=0;i--){
+    const f=floatingTexts[i];
+    f.life-=dt;
+    f.y-=42*dt;
+
+    if(f.life<=0){
+      floatingTexts.splice(i,1);
+      continue;
+    }
+
+    ctx.globalAlpha=Math.max(0,f.life/f.maxLife);
+    ctx.font="1000 "+f.size+"px Microsoft YaHei, Arial";
+    ctx.textAlign="center";
+    ctx.lineWidth=5;
+    ctx.strokeStyle="#ffffff";
+    ctx.fillStyle=f.color;
+    ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillText(f.text,f.x,f.y);
+    ctx.globalAlpha=1;
+  }
+
+  for(let i=trail.length-1;i>=0;i--){
+    trail[i].life-=dt;
+    trail[i].rot+=dt*2;
+    if(trail[i].life<=0){
+      trail.splice(i,1);
+    }
+  }
+}
+
+function drawShockwaves(dt){
+  for(let i=shockwaves.length-1;i>=0;i--){
+    const s=shockwaves[i];
+    s.life-=dt;
+    s.r+=360*dt;
+
+    if(s.life<=0){
+      shockwaves.splice(i,1);
+      continue;
+    }
+
+    ctx.globalAlpha=s.life/s.maxLife;
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=8;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.strokeStyle="#d946ef";
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r*.78,0,Math.PI*2);
+    ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+}
+
+function updatePowerLabel(){
+  const active=[];
+
+  if(superMagnetTime>0)active.push("SUPER MAGNET");
+  else if(magnetTime>0)active.push("MAGNET");
+
+  if(doubleTime>0)active.push("DOUBLE");
+  if(slowTime>0)active.push("SLOW");
+  if(shieldTime>0&&mode().lives)active.push("SHIELD");
+
+  powerLabel.classList.toggle("show",active.length>0);
+  powerLabel.textContent=active.length?active.join(" + "):"";
+}
+
+function updateTrail(){
+  const tr=trailStyle();
+
+  trail.push({
+    x:playerX+rand(-12,12),
+    y:playerY+BASKET_H*.55+rand(-4,8),
+    size:rand(5,10),
+    rot:rand(0,Math.PI*2),
+    life:.45,
+    maxLife:.45,
+    color:tr.color
+  });
+
+  if(trail.length>46){
+    trail.shift();
+  }
+}
+
+function updateGame(dt){
+  const m=mode();
+  const p=pressure();
+
+  processClearQueue();
+
+  elapsed+=dt;
+
+  if(keys.left)playerX-=430*dt;
+  if(keys.right)playerX+=430*dt;
+
+  if(m.allSide){
+    if(keys.up)playerY-=430*dt;
+    if(keys.down)playerY+=430*dt;
+  }
+
+  playerX=clamp(playerX,BASKET_W/2+8,W-BASKET_W/2-8);
+  playerY=m.allSide?clamp(playerY,58,H-68):DEFAULT_Y;
+
+  updateTrail();
+
+  slowTime=Math.max(0,slowTime-dt);
+  doubleTime=Math.max(0,doubleTime-dt);
+  magnetTime=Math.max(0,magnetTime-dt);
+  superMagnetTime=Math.max(0,superMagnetTime-dt);
+  shieldTime=Math.max(0,shieldTime-dt);
+  shakeTime=Math.max(0,shakeTime-dt);
+
+  updatePowerLabel();
+
+  spawnClock+=dt;
+  timerClock+=dt;
+
+  let spawnEvery=Math.max(m.spawnMin,m.spawnBase-p*(m.spawnBase-m.spawnMin));
+  if(category==="frenzy"){
+    spawnEvery=Math.max(m.spawnMin,m.spawnBase-p*(m.spawnBase-m.spawnMin+.24));
+  }
+
+  if(spawnClock>=spawnEvery){
+    spawnClock=0;
+    stars.push(createStar());
+
+    const extraChance=clamp((.08+p*.62)*m.density,0,.97);
+    if(Math.random()<extraChance)stars.push(createStar("normal"));
+
+    if(category==="frenzy"){
+      if(p>.2&&Math.random()<.32+p*.42)stars.push(createStar());
+      if(p>.44&&Math.random()<.32+p*.38)stars.push(createStar("normal"));
+      if(p>.64&&Math.random()<.32)stars.push(createStar());
+      if(p>.8&&Math.random()<.42)stars.push(createStar("normal"));
+    }
+
+    if(selectedMode==="thirtyBlitz"&&Math.random()<.34){
+      stars.push(createStar());
+    }
+  }
+
+  if(m.time!==null&&timerClock>=1){
+    timerClock-=1;
+    timeLeft--;
+
+    if(timeLeft<=0){
+      timeLeft=0;
+      endGame(true);
+    }
+  }
+
+  const left=playerX-BASKET_W/2;
+  const right=playerX+BASKET_W/2;
+  const top=playerY-8;
+  const bottom=playerY+BASKET_H;
+
+  for(let i=stars.length-1;i>=0;i--){
+    const s=stars[i];
+
+    if(tryMagnetCatch(s,dt)){
+      stars.splice(i,1);
+      collectStar(s);
+      continue;
+    }
+
+    const speedFactor=slowTime>0?.52:1;
+
+    if(!s.magnetLocked){
+      s.x+=s.vx*dt*speedFactor;
+      s.y+=s.vy*dt*speedFactor;
+      s.rot+=s.spin*dt;
+    }else{
+      s.rot+=s.spin*dt*.4;
+    }
+
+    if(!s.fromEdge&&!s.magnetLocked&&(s.x<18||s.x>W-18)){
+      s.vx*=-1;
+    }
+
+    const hitY=s.y+s.r>=top&&s.y-s.r<=bottom;
+    const hitX=s.x>=left-s.r*.35&&s.x<=right+s.r*.35;
+
+    if(hitX&&hitY){
+      stars.splice(i,1);
+      collectStar(s);
+      continue;
+    }
+
+    const out=m.allSide?s.x<-80||s.x>W+80||s.y<-80||s.y>H+80:s.y>H+45;
+
+    if(out){
+      stars.splice(i,1);
+
+      if(s.type==="gift"||s.type==="heal"||s.type==="superMagnet")continue;
+      if(s.superMagnetProtected||superMagnetTime>0)continue;
+
+      if(!m.lives){
+        lastMissText=choose(missTexts[lang],lastMissText);
+        messageEl.textContent=lastMissText;
+        continue;
+      }
+
+      if(shieldTime>0){
+        shieldTime=0;
+        lastShieldText=choose(shieldTexts[lang],lastShieldText);
+        messageEl.textContent=lastShieldText;
+        triggerNimiBurst();
+        createParticles(playerX,playerY,"#ffffff",22,190);
+      }else{
+        missed++;
+        lastMissText=choose(missTexts[lang],lastMissText);
+        messageEl.textContent=lastMissText;
+
+        if(missed>=MAX_LIVES){
+          endGame(false);
+        }
+      }
+    }
+  }
+}
+
+function updateHUD(){
+  const m=mode();
+  scoreEl.textContent=score;
+  bestScoreEl.textContent=bestScore;
+  timeEl.textContent=m.time===null?"∞":timeLeft;
+
+  const heartsLeft=Math.max(0,MAX_LIVES-missed);
+  livesEl.textContent="💗".repeat(heartsLeft)+"🤍".repeat(MAX_LIVES-heartsLeft);
+}
+
+function drawFrame(dt){
+  ctx.save();
+
+  if(shakeTime>0){
+    ctx.translate(rand(-5,5),rand(-4,4));
+  }
+
+  drawBackground(dt);
+  drawShockwaves(dt);
+  drawStars();
+  drawCharacter();
+  drawParticles(dt);
+
+  ctx.restore();
+}
+
+function startGame(){
+  const m=mode();
+  screen="game";
+  phase="playing";
+
+  score=0;
+  bestScore=0;
+  missed=0;
+  elapsed=0;
+  egg520Shown=false;
+  clearQueued=false;
+
+  timeLeft=m.time===null?0:m.time;
+
+  playerX=W/2;
+  playerY=m.allSide?H/2:DEFAULT_Y;
+
+  stars=[];
+  particles=[];
+  floatingTexts=[];
+  shockwaves=[];
+  trail=[];
+
+  slowTime=0;
+  doubleTime=0;
+  magnetTime=0;
+  superMagnetTime=0;
+  shieldTime=0;
+  shakeTime=0;
+
+  spawnClock=0;
+  timerClock=0;
+  lastTime=0;
+
+  overlay.style.display="none";
+  pauseCover.classList.remove("show");
+  pauseBtn.style.display="block";
+  pauseBtn.textContent=L("pause");
+  characterPill.style.display="block";
+  easterEgg.classList.remove("show");
+  powerLabel.classList.remove("show");
+
+  messageEl.textContent=L("startMsg");
+  updateHudLabels();
+  updateHUD();
+}
+
+function endGame(win){
+  if(phase!=="playing"&&phase!=="paused")return;
+
+  phase=win?"win":"lose";
+  screen="result";
+
+  overlay.style.display="flex";
+  pauseCover.classList.remove("show");
+  pauseBtn.style.display="none";
+  powerLabel.classList.remove("show");
+
+  if(score===521){
+    showEasterEgg(L("egg521Big"),L("egg521Small"));
+  }
+
+  renderResult();
+}
+
+function togglePause(){
+  if(phase==="playing"){
+    phase="paused";
+    pauseBtn.textContent=L("resume");
+    pauseCover.classList.add("show");
+  }else if(phase==="paused"){
+    phase="playing";
+    pauseBtn.textContent=L("pause");
+    pauseCover.classList.remove("show");
+    lastTime=0;
+  }
+}
+
+function loop(timestamp){
+  if(!lastTime)lastTime=timestamp;
+
+  const dt=Math.min(.033,(timestamp-lastTime)/1000);
+  lastTime=timestamp;
+
+  if(phase==="playing")updateGame(dt);
+
+  drawFrame(dt);
+  updateHUD();
+
+  requestAnimationFrame(loop);
+}
+
+function moveByPointer(e){
+  if(phase!=="playing")return;
+
+  const rect=gameWrap.getBoundingClientRect();
+  const x=((e.clientX-rect.left)/rect.width)*W;
+  const y=((e.clientY-rect.top)/rect.height)*H;
+
+  playerX=clamp(x,BASKET_W/2+8,W-BASKET_W/2-8);
+  if(mode().allSide){
+    playerY=clamp(y,58,H-68);
+  }
+}
+
+gameWrap.addEventListener("mousemove",moveByPointer);
+
+gameWrap.addEventListener("touchmove",function(e){
+  if(phase!=="playing")return;
+  e.preventDefault();
+  moveByPointer(e.touches[0]);
+},{passive:false});
+
+window.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=true;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=true;
+  if(e.key==="ArrowUp"||e.key==="w"||e.key==="W")keys.up=true;
+  if(e.key==="ArrowDown"||e.key==="s"||e.key==="S")keys.down=true;
+
+  if(e.key===" "){
+    if(screen==="cover"){
+      screen="main";
+      renderMainModes();
+    }else if(phase!=="playing"&&phase!=="paused"&&selectedMode){
+      startGame();
+    }
+  }
+
+  if(e.key==="p"||e.key==="P"){
+    togglePause();
+  }
+});
+
+window.addEventListener("keyup",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=false;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=false;
+  if(e.key==="ArrowUp"||e.key==="w"||e.key==="W")keys.up=false;
+  if(e.key==="ArrowDown"||e.key==="s"||e.key==="S")keys.down=false;
+});
+
+langBtn.addEventListener("click",function(){
+  lang=lang==="zh"?"en":"zh";
+  setStaticLanguage();
+});
+
+musicBtn.addEventListener("click",toggleMusic);
+pauseBtn.addEventListener("click",togglePause);
+resumeBtn.addEventListener("click",togglePause);
+
+backToMenuBtn.addEventListener("click",function(){
+  pauseCover.classList.remove("show");
+  phase="intro";
+  screen="main";
+  overlay.style.display="flex";
+  renderMainModes();
+});
+
+endGameBtn.addEventListener("click",function(){
+  endGame(false);
+});
+
+initBackground();
+setStaticLanguage();
+renderCover();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
